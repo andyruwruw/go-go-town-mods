@@ -1,0 +1,3 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Compiles the mod's Core plus these tests; settings in Directory.Build.props. -->
+</Project>

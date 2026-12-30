@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The real classes that store and create props of mods, against stand-ins for the game types they use (Fakes/).
+       In its own project, because Tests compiles only the game-free Core. The classes that call the
+       game by pointer (ComponentTable, NativeCall, UidLookup), the build menu's list, and the filter for guests are
+       replaced. -->
+  <ItemGroup>
+    <Compile Include="$(ModDir)Adapters\Api\ModdedProp.cs" LinkBase="SaveData\Adapters" />
+    <Compile Include="$(ModDir)Adapters\Patches\PartIdPatches.cs" LinkBase="SaveData\Adapters" />
+    <Compile Include="$(ModDir)Adapters\Props\ActorKeeper.cs" LinkBase="SaveData\Adapters" />
+    <Compile Include="$(ModDir)Adapters\Props\ActorParts.cs" LinkBase="SaveData\Adapters" />
+    <Compile Include="$(ModDir)Adapters\Props\ActorState.cs" LinkBase="SaveData\Adapters" />
+    <Compile Include="$(ModDir)Adapters\Props\LevelMap.cs" LinkBase="SaveData\Adapters" />
+    <Compile Include="$(ModDir)Adapters\Props\ModdedProps.cs" LinkBase="SaveData\Adapters" />
+    <Compile Include="$(ModDir)Adapters\Props\PropService.cs" LinkBase="SaveData\Adapters" />
+    <Compile Include="$(ModDir)Adapters\Props\StorageContents.cs" LinkBase="SaveData\Adapters" />
+    <Compile Include="$(ModDir)Tests\Saves\FakeSave.cs" LinkBase="Fakes" />
+    <Compile Include="$(ModDir)Tests\Api\FakeEntryHost.cs" LinkBase="Fakes" />
+  </ItemGroup>
+</Project>

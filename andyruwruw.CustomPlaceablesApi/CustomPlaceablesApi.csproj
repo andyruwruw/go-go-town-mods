@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <!-- The name of the DLL, of its folder in BepInEx\plugins, and of the mod in logs. -->
+    <AssemblyName>andyruwruw.CustomPlaceablesApi</AssemblyName>
+    <Product>$(AssemblyName)</Product>
+    <!-- Settings and town data are stored under it, so never change it once the mod is released. -->
+    <PluginGuid>andyruwruw.gogotown.customplaceablesapi</PluginGuid>
+    <!-- Not the name of the mod: a namespace can't have the name of a class in it, CustomPlaceablesApi. -->
+    <RootNamespace>GoGoTownMods.CustomPlaceables</RootNamespace>
+    <!-- The name it was installed under before. -->
+    <OldAssemblyName>AndyRuwRuw.GGTCustomPlaceables</OldAssemblyName>
+    <Version>1.0.0</Version>
+    <Description>Lets mods put things players can build into the game's build menus, with prices and unlocks in the tech tree.</Description>
+    <!-- Library mod: other mods reference this DLL, so it must not also expose Shared's public types. -->
+    <IncludeSharedSource>false</IncludeSharedSource>
+    <!-- Compiles against SaveData's last build (see Directory.Build.targets); users install it separately. -->
+    <UsesSaveData>true</UsesSaveData>
+    <!-- Lint fails on anything tools/StyleCheck finds. -->
+    <StrictStyle>true</StrictStyle>
+    <StrictOrder>true</StrictOrder>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Internal, so mods that reference this DLL can have it too. -->
+    <Compile Include="$(SharedDir)SettingsSections.cs" LinkBase="Shared" />
+    <!-- The build menu: its types derive from UnityEngine.UI, LocalizedTextComponent.Label is a TextMeshPro type, controls are polled through the Input System, and item icons are Addressables. -->
+    <Reference Include="$(BepInExDir)\interop\UnityEngine.UI.dll" Private="false" />
+    <Reference Include="$(BepInExDir)\interop\Unity.TextMeshPro.dll" Private="false" />
+    <Reference Include="$(BepInExDir)\interop\Unity.InputSystem.dll" Private="false" />
+    <Reference Include="$(BepInExDir)\interop\Unity.Addressables.dll" Private="false" />
+  </ItemGroup>
+</Project>

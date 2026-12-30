@@ -1,0 +1,75 @@
+name: CI
+
+# Mods reference the game's interop DLLs, so CI builds and runs only the game-free test projects in andyruwruw.<Mod>/Tests.
+# Lint and tests are a job each for every mod, so one failure never hides or blocks another. Only mods that changed run,
+# see .github/scripts/changed-mods.sh.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  changes:
+    name: Find changed mods
+    runs-on: ubuntu-latest
+    outputs:
+      mods: ${{ steps.list.outputs.mods }}
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: List changed mods
+        id: list
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          mods="$(bash .github/scripts/changed-mods.sh "$BASE")"
+          echo "$mods"
+          echo "mods=$mods" >> "$GITHUB_OUTPUT"
+
+  lint:
+    name: Lint ${{ matrix.mod }}
+    needs: changes
+    if: needs.changes.outputs.mods != '[]'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        mod: ${{ fromJson(needs.changes.outputs.mods) }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Check repo style
+        run: dotnet run --project tools/StyleCheck -- ${{ matrix.mod }}
+
+      - name: Check formatting
+        run: for project in $(find andyruwruw.${{ matrix.mod }}/Tests -name '*.csproj'); do dotnet format "$project" --severity warn --verify-no-changes; done
+
+  test:
+    name: Test ${{ matrix.mod }}
+    needs: changes
+    if: needs.changes.outputs.mods != '[]'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        mod: ${{ fromJson(needs.changes.outputs.mods) }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Run tests
+        run: for project in $(find andyruwruw.${{ matrix.mod }}/Tests -name '*.csproj'); do dotnet test "$project" --verbosity normal; done

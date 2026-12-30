@@ -1,0 +1,3 @@
+<Project>
+  <!-- Dev tools: deliberately does not import the repo Directory.Build.props (no mod references, no enforced style). -->
+</Project>

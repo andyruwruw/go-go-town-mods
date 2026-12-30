@@ -1,0 +1,103 @@
+<Project>
+  <!-- Every mod folder has the same file, so change all of them together. -->
+
+  <!-- Exposes csproj values to code as PluginInfo.Guid / Name / Version, so the version lives only in the csproj. -->
+  <Target Name="GeneratePluginInfo" BeforeTargets="CoreCompile">
+    <PropertyGroup>
+      <PluginInfoFile>$(IntermediateOutputPath)PluginInfo.g.cs</PluginInfoFile>
+      <PluginInfoText>
+namespace $(RootNamespace)%3B
+
+internal static class PluginInfo
+{
+    public const string Guid = "$(PluginGuid)"%3B
+    public const string Name = "$(Product)"%3B
+    public const string Version = "$(Version)"%3B
+}
+      </PluginInfoText>
+    </PropertyGroup>
+    <WriteLinesToFile File="$(PluginInfoFile)" Lines="$(PluginInfoText)" Overwrite="true" WriteOnlyWhenDifferent="true" />
+    <ItemGroup>
+      <Compile Include="$(PluginInfoFile)" />
+      <FileWrites Include="$(PluginInfoFile)" />
+    </ItemGroup>
+  </Target>
+
+  <!-- Some interop assemblies expose a NullableAttribute without its constructors, and the compiler prefers it over its
+       own. Lambdas for SelectMany, ToDictionary, and the like then fail with CS0656. One in the mod's own assembly wins. -->
+  <Target Name="GenerateNullableAttribute" BeforeTargets="CoreCompile">
+    <PropertyGroup>
+      <NullableAttributeFile>$(IntermediateOutputPath)NullableAttribute.g.cs</NullableAttributeFile>
+      <NullableAttributeText>
+namespace System.Runtime.CompilerServices%3B
+
+internal sealed class NullableAttribute : Attribute
+{
+    public NullableAttribute(byte flag)
+    {
+    }
+
+    public NullableAttribute(byte[] flags)
+    {
+    }
+}
+      </NullableAttributeText>
+    </PropertyGroup>
+    <WriteLinesToFile File="$(NullableAttributeFile)" Lines="$(NullableAttributeText)" Overwrite="true" WriteOnlyWhenDifferent="true" />
+    <ItemGroup>
+      <Compile Include="$(NullableAttributeFile)" />
+      <FileWrites Include="$(NullableAttributeFile)" />
+    </ItemGroup>
+  </Target>
+
+  <!-- Mods that use SaveData set <UsesSaveData>true</UsesSaveData> and compile against its last build, never its
+       source, so a half-edited SaveData can't break another mod's build. Build andyruwruw.SaveData\SaveData.slnx first after
+       changing its public API. Falls back to the installed plugin. Never copied into the mod's output. -->
+  <PropertyGroup Condition="'$(UsesSaveData)' == 'true'">
+    <SaveDataAssembly>$(ModsDir)andyruwruw.SaveData\bin\$(Configuration)\andyruwruw.SaveData.dll</SaveDataAssembly>
+    <SaveDataAssembly Condition="!Exists('$(SaveDataAssembly)')">$(ModsDir)andyruwruw.SaveData\bin\Debug\andyruwruw.SaveData.dll</SaveDataAssembly>
+    <SaveDataAssembly Condition="!Exists('$(SaveDataAssembly)')">$(ModsDir)andyruwruw.SaveData\bin\Release\andyruwruw.SaveData.dll</SaveDataAssembly>
+    <SaveDataAssembly Condition="!Exists('$(SaveDataAssembly)')">$(BepInExDir)\plugins\andyruwruw.SaveData\andyruwruw.SaveData.dll</SaveDataAssembly>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(UsesSaveData)' == 'true'">
+    <Reference Include="$(SaveDataAssembly)" Private="false" />
+  </ItemGroup>
+
+  <Target Name="CheckSaveDataAssembly" BeforeTargets="ResolveAssemblyReferences" Condition="'$(UsesSaveData)' == 'true' And !Exists('$(SaveDataAssembly)')">
+    <Error Text="SaveData is not built or installed. Build andyruwruw.SaveData\SaveData.slnx first." />
+  </Target>
+
+  <!-- Mods that add to the build menu set <UsesCustomPlaceablesApi>true</UsesCustomPlaceablesApi> besides UsesSaveData, whose
+       types CustomPlaceablesApi's API uses. It works the same way. -->
+  <PropertyGroup Condition="'$(UsesCustomPlaceablesApi)' == 'true'">
+    <CustomPlaceablesApiAssembly>$(ModsDir)andyruwruw.CustomPlaceablesApi\bin\$(Configuration)\andyruwruw.CustomPlaceablesApi.dll</CustomPlaceablesApiAssembly>
+    <CustomPlaceablesApiAssembly Condition="!Exists('$(CustomPlaceablesApiAssembly)')">$(ModsDir)andyruwruw.CustomPlaceablesApi\bin\Debug\andyruwruw.CustomPlaceablesApi.dll</CustomPlaceablesApiAssembly>
+    <CustomPlaceablesApiAssembly Condition="!Exists('$(CustomPlaceablesApiAssembly)')">$(ModsDir)andyruwruw.CustomPlaceablesApi\bin\Release\andyruwruw.CustomPlaceablesApi.dll</CustomPlaceablesApiAssembly>
+    <CustomPlaceablesApiAssembly Condition="!Exists('$(CustomPlaceablesApiAssembly)')">$(BepInExDir)\plugins\andyruwruw.CustomPlaceablesApi\andyruwruw.CustomPlaceablesApi.dll</CustomPlaceablesApiAssembly>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(UsesCustomPlaceablesApi)' == 'true'">
+    <Reference Include="$(CustomPlaceablesApiAssembly)" Private="false" />
+  </ItemGroup>
+
+  <Target Name="CheckCustomPlaceablesApiAssembly" BeforeTargets="ResolveAssemblyReferences" Condition="'$(UsesCustomPlaceablesApi)' == 'true' And !Exists('$(CustomPlaceablesApiAssembly)')">
+    <Error Text="CustomPlaceablesApi is not built or installed. Build andyruwruw.CustomPlaceablesApi\CustomPlaceablesApi.slnx first." />
+  </Target>
+
+  <Target Name="CheckSharedSource" BeforeTargets="CoreCompile" Condition="!Exists('$(SharedDir)')">
+    <Error Text="The source all mods share is missing. Copy the repo's shared folder into this mod's folder." />
+  </Target>
+
+  <!-- Copies the built plugin into the game. The game must be closed or the DLL is locked.
+       Until 2026-12-30 mods had another name. With both names installed the game would find the same mod twice. -->
+  <PropertyGroup>
+    <OldAssemblyName Condition="'$(OldAssemblyName)' == ''">AndyRuwRuw.GGT$(MSBuildProjectName)</OldAssemblyName>
+  </PropertyGroup>
+
+  <Target Name="DeployToGame" AfterTargets="Build" Condition="Exists('$(BepInExDir)\plugins') And '$(SkipDeploy)' != 'true'">
+    <Error Condition="Exists('$(BepInExDir)\plugins\$(OldAssemblyName)')" Text="This mod is still installed under its old name. Delete $(BepInExDir)\plugins\$(OldAssemblyName) first." />
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(BepInExDir)\plugins\$(AssemblyName)" />
+    <Message Importance="high" Text="Deployed $(AssemblyName) to $(BepInExDir)\plugins\$(AssemblyName)" />
+  </Target>
+</Project>

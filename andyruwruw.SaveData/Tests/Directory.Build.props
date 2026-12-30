@@ -1,0 +1,41 @@
+<Project>
+  <!-- How the tests of this mod are built. Every mod has the same file, so change all of them together. The tests compile
+       only Core and shared/Core, so they run without the game. -->
+  <PropertyGroup>
+    <!-- The mod's own targets are for its DLL. -->
+    <ImportDirectoryBuildTargets>false</ImportDirectoryBuildTargets>
+    <ModDir>$([MSBuild]::NormalizeDirectory('$(MSBuildThisFileDirectory)', '..'))</ModDir>
+    <ModsDir>$([MSBuild]::NormalizeDirectory('$(ModDir)', '..'))</ModsDir>
+    <SharedDir>$(ModDir)shared\</SharedDir>
+    <SharedDir Condition="!Exists('$(SharedDir)')">$(ModsDir)shared\</SharedDir>
+    <!-- Tests of the mod's Adapters, against stand-ins for the game, are a project of their own that uses this file too. -->
+    <DefaultItemExcludes>$(DefaultItemExcludes);Adapters\**</DefaultItemExcludes>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <RollForward>Major</RollForward>
+    <LangVersion>latest</LangVersion>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    <AnalysisLevel>latest</AnalysisLevel>
+    <!-- Needed for IDE0005 (unused usings) to run on build; missing XML docs are not enforced. -->
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591;CS1573</NoWarn>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <RootNamespace>GoGoTownMods.Tests.$(MSBuildProjectName.Replace('.Tests', ''))</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="$(SharedDir)Core\**\*.cs" LinkBase="Shared\Core" />
+    <Compile Include="$(ModDir)Core\**\*.cs" LinkBase="Mod\Core" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />
+    <PackageReference Include="xunit" Version="2.9.2" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2" />
+    <PackageReference Include="coverlet.collector" Version="6.0.2" />
+  </ItemGroup>
+</Project>

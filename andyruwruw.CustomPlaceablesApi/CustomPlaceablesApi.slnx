@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="CustomPlaceablesApi.csproj" />
+  <Folder Name="/tests/">
+    <Project Path="Tests/CustomPlaceablesApi.Tests.csproj" />
+  </Folder>
+</Solution>

@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="SaveData.csproj" />
+  <Folder Name="/tests/">
+    <Project Path="Tests/SaveData.Tests.csproj" />
+    <Project Path="Tests/Adapters/SaveDataProps.Tests.csproj" />
+  </Folder>
+</Solution>

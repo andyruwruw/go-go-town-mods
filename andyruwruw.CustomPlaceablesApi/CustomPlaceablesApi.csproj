@@ -9,7 +9,7 @@
     <RootNamespace>GoGoTownMods.CustomPlaceables</RootNamespace>
     <!-- The name it was installed under before. -->
     <OldAssemblyName>AndyRuwRuw.GGTCustomPlaceables</OldAssemblyName>
-    <Version>1.0.0</Version>
+    <Version>1.2.0</Version>
     <Description>Lets mods put things players can build into the game's build menus, with prices and unlocks in the tech tree.</Description>
     <!-- Library mod: other mods reference this DLL, so it must not also expose Shared's public types. -->
     <IncludeSharedSource>false</IncludeSharedSource>

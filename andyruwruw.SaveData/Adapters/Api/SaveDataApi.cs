@@ -4,13 +4,16 @@ using Core.Actors.Types;
 namespace GoGoTownMods.SaveData;
 
 /// <summary>
-/// Lets mods store saved data with each town, and add props that players can place in it.
+/// Lets mods store saved data with each town, add props that players can place in it, and talk to the same mod on other
+/// computers in online co-op.
 ///
 /// <see cref="Open{T}"/> gives your mod its typed saved data. Change the value whenever you like: it is stored with
 /// every save, and is back when that save loads.
 ///
 /// <see cref="RegisterProp"/> adds a prop to the game, as a <c>PropActorType</c> like the game's own. Placed ones are
 /// ordinary <c>Actor</c>s, but SaveData stores them instead of the game.
+///
+/// <see cref="OpenChannel"/> sends your mod's own messages between host and guests.
 ///
 /// To use it, reference andyruwruw.SaveData.dll without shipping it, and add [BepInDependency(SaveDataApi.Guid,
 /// "&gt;=1.0.0")] to your plugin. Call it from the main thread only.
@@ -180,6 +183,19 @@ public static class SaveDataApi
             id,
             create
         );
+    }
+
+    /// <summary>
+    /// Opens your mod's channel between host and guests in online co-op. Call it once, from Load or OnLoaded, and keep
+    /// the result. If it is already open, you get the same one again.
+    ///
+    /// It connects players who both have your mod, and SHARE OBJECTS ONLINE turned on. Needs SaveData 1.2.0, and a prop
+    /// from <see cref="RegisterProp"/>, because SaveData only looks for guests when there are props to share.
+    /// </summary>
+    /// <param name="modId">Your plugin's GUID, the same on every computer.</param>
+    public static CoopChannel OpenChannel(string modId)
+    {
+        return (Plugin.Channels ?? throw new InvalidOperationException("SaveData is not loaded. Add [BepInDependency(SaveDataApi.Guid)] to your plugin.")).Open(modId);
     }
 
     /// <summary>

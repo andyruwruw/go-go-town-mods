@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Reflection;
+using Core.Achievements;
 using Core.Actors.Modules;
 using Core.Actors.Types;
 using Core.Common;
@@ -18,6 +19,26 @@ using UnityEngine;
 
 // Stand-ins for the game types that props of mods are stored and created with, with the game's names and parameters.
 // They work on FakeTown.Now, and are stricter than the game: an ID that is used twice or belongs to nothing throws.
+public sealed class AchievementStats
+{
+    public static AchievementStats Instance => FakeTown.Now.Stats;
+
+    public Il2CppSystem.Collections.Generic.Dictionary<AchievementStatUnlock.ECode, Il2CppSystem.Collections.Generic.Dictionary<ScriptableObjectWithGUID, int>> m_actorTypeStats { get; } = new();
+}
+
+namespace Core.Achievements
+{
+    public static class AchievementStatUnlock
+    {
+        public enum ECode
+        {
+            NONE,
+            BUILD_DOCKABLE,
+            PAINT_OBJECT,
+        }
+    }
+}
+
 namespace Core.Utils
 {
     public sealed class UID : Il2CppSystem.Object

@@ -96,6 +96,9 @@ internal sealed class PropSession : IDisposable
 
     public PropService Props { get; private set; }
 
+    /// <summary>What the game had counted for achievements when it wrote its own save, by type.</summary>
+    public Dictionary<string, int> SavedCounts { get; private set; } = new();
+
     /// <summary>The parts of the mod's building, which a new version of the mod may change.</summary>
     public string[] BuildingParts { get; set; } = { "corner", "corner" };
 
@@ -185,6 +188,10 @@ internal sealed class PropSession : IDisposable
         string meta = "{\"Date\":" + ++_date + "}";
         SaveSession session = Lifecycle.BeginSave(FileName);
         _saved = Actors.m_actors.Values.Select(actor => (actor.Id, actor.ActorType.name)).ToList();
+        SavedCounts = FakeTown.Now.Stats.m_actorTypeStats.Values.SelectMany(counts => counts).ToDictionary(
+            count => count.Key.name,
+            count => count.Value
+        );
         Lifecycle.PutBack(session);
         Lifecycle.Store(
             session,

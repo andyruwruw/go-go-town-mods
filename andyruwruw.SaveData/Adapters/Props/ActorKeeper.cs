@@ -385,8 +385,16 @@ internal sealed class ActorKeeper
             modId,
             out List<ActorRecord> absent
         ) ? absent.ToList() : new List<ActorRecord>();
-        TakeOutOfMenu(
+        TakeOutTypes(
             modId,
+            "its items in the build menu",
+            PropInventory.TakeOut,
+            holdOut
+        );
+        TakeOutTypes(
+            modId,
+            "how often its items were built",
+            PropStats.TakeOut,
             holdOut
         );
         foreach ((Actor actor, ModdedProp modded) in Standing(modId))
@@ -420,20 +428,24 @@ internal sealed class ActorKeeper
     }
 
     /// <summary>
-    /// Takes the types of one mod out of the list of what players can build.
+    /// Takes the types of one mod out of a list of the game that is saved.
     /// </summary>
     /// <param name="modId">The mod's GUID.</param>
+    /// <param name="what">Names the entries for the log.</param>
+    /// <param name="takeOut">Takes types out of the list and returns a function that puts them back.</param>
     /// <param name="holdOut">Puts them back after the save.</param>
-    private void TakeOutOfMenu(
+    private void TakeOutTypes(
         string modId,
+        string what,
+        Func<IEnumerable<ModdedProp>, Action> takeOut,
         SaveHoldOut holdOut
     )
     {
         Action putBack = null;
         holdOut.TryTakeOutTogether(
-            "its items in the build menu",
+            what,
             () => holdOut.TakeOut(
-                () => putBack = PropInventory.TakeOut(_props.All.Where(modded => modded.ModId == modId)),
+                () => putBack = takeOut(_props.All.Where(modded => modded.ModId == modId)),
                 () => putBack?.Invoke()
             )
         );

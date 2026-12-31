@@ -21,6 +21,7 @@ internal sealed class ConnectedGuest
     {
         Connection = connection;
         Town = town;
+        Mods = new CoopGuest(HasPlayer);
     }
 
     /// <summary>
@@ -44,6 +45,11 @@ internal sealed class ConnectedGuest
     public TownFeed Town { get; }
 
     /// <summary>
+    /// This machine as other mods know it.
+    /// </summary>
+    public CoopGuest Mods { get; }
+
+    /// <summary>
     /// True once a chat line has told this machine about objects from mods.
     /// </summary>
     public bool KnowsOfObjects { get; set; }
@@ -57,4 +63,13 @@ internal sealed class ConnectedGuest
     /// The player's own machine only counts as joined once its player has finished loading.
     /// </summary>
     public bool HasLoaded => Connection.HasPlayers && ServerManager.Instance.HasRemotePlayerFullyLoaded(Connection.PlayerIds[0]);
+
+    /// <summary>
+    /// True for a player at this machine.
+    /// </summary>
+    /// <param name="playerId">The player's ID.</param>
+    private bool HasPlayer(int playerId)
+    {
+        return Connection.PlayerIds?.Contains(playerId) == true;
+    }
 }

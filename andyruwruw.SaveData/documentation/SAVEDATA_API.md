@@ -392,7 +392,8 @@ The prop doesn't exist yet in `Load`, so `RegisterProp` returns a `ModdedProp` t
 |---|---|
 | `Type` | Your `PropActorType`. Use it wherever the game takes one. Null until the game has loaded its assets. |
 | `CanBePlaced` | True when it works in the running town. For a guest that needs a host who has it too. |
-| `IsUnlocked` | Whether the build menu of the running town offers it. The game's save has a list of these, and SaveData keeps your prop out of it, so set it in every town, also as a guest. |
+| `IsUnlocked` | Whether the build menu of the running town offers it. The game's save has a list of these, and SaveData keeps your prop out of it, so set it in every town, also as a guest. True has no limit. |
+| `UnlockUpTo(quantity)` | Offers it with a limit on how many can stand in the town at once. The game counts them and shows how many are left. Set it in every town too, and again to change the number. Needs SaveData 1.1.0. |
 | `ActorIdChanged` | Raised with the old and the new ID when a placed one could not keep its [actor ID](#storing-something-about-an-actor). |
 | `ModId`, `Id` | What you registered it with. Never change them, or placed ones stop showing. |
 

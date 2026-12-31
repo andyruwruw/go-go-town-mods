@@ -310,6 +310,54 @@ private TechTreeSO.Package CreateGardenPackage()
 - The function runs once, after all props are made.
 - A sandbox town has no tech tree, and everything in a package is unlocked there. Test your packages in a normal town.
 
+### Limits and rebuys
+
+`m_quantity` of the `PackageContents_Prop` is how many of the prop the town may have. Leave it alone, or set it to -1, for no limit. If a prop is in several packages, their numbers add up, and one without a limit is enough for no limit.
+
+`SetRebuy` sells more of it for EGO, the way the game sells its own again: in the Rebuy tab of the Tech app, and in the build menu once players have placed all they may have. This needs version 1.1.0, so ask for `">=1.1.0"` in your `BepInDependency`.
+
+```csharp
+public override void Load()
+{
+    _statue = CustomPlaceablesApi.RegisterProp(
+        Guid,
+        "statue",
+        CreateStatue
+    );
+    CustomPlaceablesApi.RegisterPackage(
+        Guid,
+        "garden",
+        2,
+        CreateGardenPackage
+    );
+    CustomPlaceablesApi.SetRebuy(
+        _statue,
+        2,
+        20,
+        10,
+        120
+    );
+}
+
+private PackageContents_Prop CreateStatueContents()
+{
+    return new PackageContents_Prop
+    {
+        m_item = _statue.Type,
+        m_quantity = 4,
+    };
+}
+```
+
+The package gives 4 statues. Each purchase after that adds 2, for 20 EGO the first time, 10 more each time, and never over 120.
+
+- The limit is how many can stand in the town at once. Deleting one gives its place back. If more stand than the limit allows, because your mod lowered it, they stay.
+- Coins and materials are still paid for each one that is placed.
+- Call `SetRebuy` again any time to change the numbers, for example from a setting. The town remembers how often it bought, not how many it got, so a new amount also counts for earlier purchases.
+- A prop that is in no package has no limit, so `SetRebuy` does nothing for it. The same goes for sandbox towns.
+- With an `m_quantity` but no `SetRebuy`, nobody can get more.
+- The game's save never contains these purchases.
+
 For any other way of unlocking, give `RegisterProp` a function that says whether it is unlocked. It can check a quest, a town level, or your own saved data, and is asked again all the time. A prop that is also in a package needs both:
 
 ```csharp
@@ -388,6 +436,7 @@ Guests who have your mod see its props. If the game lets them build in the town,
 - Register the same props on every computer. Only what both sides have can be used.
 - What you do beyond the game's own code, such as moving items along a belt, you have to send to guests yourself.
 - The function that says whether a prop is unlocked is asked on each computer. A package counts as bought for everyone.
+- Only players on the host's computer can use `SetRebuy` offers. Guests don't see a limit, but the host's game refuses what goes over it.
 
 ## API reference
 
@@ -395,6 +444,7 @@ Guests who have your mod see its props. If the game lets them build in the town,
 |---|---|
 | `RegisterProp(modId, id, create, isUnlocked = null)` | Adds a prop, and returns its `ModdedProp`. In `Load`. Saves refer to the ID, so never change it. |
 | `RegisterPackage(modId, id, tier, create)` | Adds a package to the Tech app. In `Load`. Towns remember the ID, so never change it. |
+| `SetRebuy(prop, amount, cost, increase = 0, maxCost = 0)` | Sells more of a prop with an `m_quantity` for EGO. In `Load`, and again to change the numbers. Needs 1.1.0. |
 | `PropsAdded` | Raised once, when the props of all mods are in the game. |
 | `IsReady` | True once the game has loaded its assets. For mods without props, which can wait for it before they use `Text`, `Icon`, and the rest. |
 | `CreateProp()` | A plain `PropActorType` for you to fill in. |
@@ -427,4 +477,4 @@ Guests who have your mod see its props. If the game lets them build in the town,
 | `Props of mods don't work with this version of the game. ...` | A game update broke this mod. Placed props stay in the mod data. |
 | `Menus of mods are not in the build menu. ...` | A game update broke that part. Props in the game's own menus still work. |
 
-Props show up in the build menu and can be placed in the game. Buying a package in the Tech app and online co-op have not been tested in the game yet.
+Placing props, buying a package in the Tech app, and loading the town without the mods have been tested in the game. Online co-op has not.

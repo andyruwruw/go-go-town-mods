@@ -256,6 +256,19 @@ internal sealed class TechPackages
     }
 
     /// <summary>
+    /// Returns how many of a prop each package gave that the running town has bought. Returns null when packages don't
+    /// matter: for a prop that is in none, in a sandbox town, and before the town is on screen.
+    /// </summary>
+    /// <param name="prop">The prop.</param>
+    public IReadOnlyList<int> QuantitiesOf(RegisteredProp prop)
+    {
+        List<TechListing> with = _listings.FindAll(listing => listing.Unlocks.ContainsKey(prop));
+        return with.Count == 0 || _isSandbox != false
+            ? null
+            : with.Where(listing => listing.IsBought).Select(listing => listing.Unlocks[prop].m_quantity).ToList();
+    }
+
+    /// <summary>
     /// Takes over what the town that just started has bought.
     /// </summary>
     /// <param name="data">The town's saved data, or null for a guest, who gets what is bought from the host.</param>

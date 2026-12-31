@@ -14,8 +14,8 @@ using Il2CppInterop.Runtime.InteropTypes.Arrays;
 namespace GoGoTownMods.SaveData.Sharing;
 
 /// <summary>
-/// The host's side of online co-op: greets players who join, agrees with guests on the props of mods both have, and
-/// sends the town to those who may import it.
+/// The host's side of online co-op: greets players who join, agrees with guests on the props of mods both have, passes
+/// on messages of mods, and sends the town to those who may import it.
 /// </summary>
 internal sealed class HostLink : ShareLink
 {
@@ -33,6 +33,11 @@ internal sealed class HostLink : ShareLink
     /// Reads this town for guests who import it.
     /// </summary>
     private readonly GameTowns _towns;
+
+    /// <summary>
+    /// The channels of other mods.
+    /// </summary>
+    private readonly ChannelHub _channels;
 
     /// <summary>
     /// The player's settings.
@@ -70,17 +75,20 @@ internal sealed class HostLink : ShareLink
     /// </summary>
     /// <param name="props">The props mods added, and their objects in this town.</param>
     /// <param name="towns">Reads this town for guests who import it.</param>
+    /// <param name="channels">The channels of other mods.</param>
     /// <param name="settings">The player's settings, read every frame.</param>
     /// <param name="log">The log to write problems to.</param>
     public HostLink(
         PropService props,
         GameTowns towns,
+        ChannelHub channels,
         SaveDataSettings settings,
         ISaveDataLog log
     ) : base(log)
     {
         _props = props;
         _towns = towns;
+        _channels = channels;
         _settings = settings;
     }
 
@@ -150,7 +158,11 @@ internal sealed class HostLink : ShareLink
     /// </summary>
     protected override void Forget()
     {
-        _guests.Clear();
+        foreach (IntPtr guest in _guests.Keys.ToList())
+        {
+            Remove(guest);
+        }
+
         _nextCheck = 0;
         _saidNoChat = false;
         lock (_received)
@@ -167,6 +179,7 @@ internal sealed class HostLink : ShareLink
     {
         ReadReplies();
         SendTowns(now);
+        SendModMessages();
         if (now >= _nextCheck)
         {
             _nextCheck = now + MillisecondsBetweenChecks;
@@ -256,12 +269,23 @@ internal sealed class HostLink : ShareLink
                 reply.Town
             );
         }
+        else if (reply.Mod != null)
+        {
+            _channels.Take(
+                guest.Mods,
+                reply.Mod
+            );
+        }
         else if (reply.Types != null)
         {
             Log.Detail($"A guest has {reply.Types.Count} of {_props.Modded.Numbers.Count} props from mods.");
             _props.Guests.Release(
                 guest.Connection,
                 reply.Types
+            );
+            _channels.Join(
+                guest.Mods,
+                reply.Channels
             );
         }
         else if (reply.Protocol != ShareGreeting.Protocol)
@@ -273,7 +297,11 @@ internal sealed class HostLink : ShareLink
             guest.HasMod = true;
             Send(
                 guest,
-                new HostMessage { Types = _settings.ShareObjects ? _props.Modded.Numbers : new Dictionary<string, int>() }
+                new HostMessage
+                {
+                    Types = _settings.ShareObjects ? _props.Modded.Numbers : new Dictionary<string, int>(),
+                    Channels = _settings.ShareObjects ? _channels.Mods : new List<string>(),
+                }
             );
         }
     }
@@ -347,7 +375,22 @@ internal sealed class HostLink : ShareLink
 
         foreach (IntPtr gone in _guests.Keys.Where(key => !connected.Contains(key)).ToList())
         {
-            _guests.Remove(gone);
+            Remove(gone);
+        }
+    }
+
+    /// <summary>
+    /// Forgets a machine, and tells the mods that it is gone.
+    /// </summary>
+    /// <param name="key">The address of the game's connection to it.</param>
+    private void Remove(IntPtr key)
+    {
+        if (_guests.Remove(
+            key,
+            out ConnectedGuest guest
+        ))
+        {
+            _channels.Leave(guest.Mods);
         }
     }
 
@@ -454,6 +497,23 @@ internal sealed class HostLink : ShareLink
                 Send(
                     guest,
                     new HostMessage { Town = part }
+                );
+            }
+        }
+    }
+
+    /// <summary>
+    /// Sends what mods have for the guests.
+    /// </summary>
+    private void SendModMessages()
+    {
+        foreach (ConnectedGuest guest in _guests.Values)
+        {
+            while (guest.Mods.Outgoing.TryDequeue(out ModMessage message))
+            {
+                Send(
+                    guest,
+                    new HostMessage { Mod = message }
                 );
             }
         }

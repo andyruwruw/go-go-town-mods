@@ -9,7 +9,7 @@ It handles menus, icons, models, prices, materials, and unlocks. On its own it a
 Install the following first:
 - BepInEx 6 Mod Loader for GGT - https://www.nexusmods.com/gogotown/mods/2
 - LaernuTrades.GGTModMenu - https://www.nexusmods.com/gogotown/mods/3
-- andyruwruw.SaveData - https://www.nexusmods.com/gogotown/mods/11
+- andyruwruw.SaveData 1.1.0 or newer - https://www.nexusmods.com/gogotown/mods/11
 
 Then download andyruwruw.CustomPlaceablesApi. Close the game, then extract the BepInEx folder from the zip into the Go-Go Town! game folder and let Windows merge the folders.
 

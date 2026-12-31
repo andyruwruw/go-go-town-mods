@@ -7,6 +7,7 @@ using Core.Common;
 using Core.Networking;
 using Core.Player;
 using Core.Saving;
+using Core.TechTree;
 using GoGoTownMods.CustomPlaceables.Assets;
 using GoGoTownMods.CustomPlaceables.BuildMenu;
 using GoGoTownMods.CustomPlaceables.Core.Saving;
@@ -47,7 +48,11 @@ internal sealed class PlaceablesService
     /// Starts without props.
     /// </summary>
     /// <param name="isTabTurnedOn">Whether the player wants the MODDED OBJECTS tab.</param>
-    public PlaceablesService(Func<bool> isTabTurnedOn)
+    /// <param name="channel">Carries messages between host and guests.</param>
+    public PlaceablesService(
+        Func<bool> isTabTurnedOn,
+        CoopChannel channel
+    )
     {
         Categories = new CategoryBook(Texts);
         Factory = new PropFactory(
@@ -59,11 +64,21 @@ internal sealed class PlaceablesService
             _props,
             Texts
         );
+        Rebuys = new PropRebuys(
+            _props,
+            Tech
+        );
         Menu = new BuildMenuLists(
             _props,
             Categories,
             Tech,
+            Rebuys,
             isTabTurnedOn
+        );
+        Sharing = new RebuySharing(
+            channel,
+            Rebuys,
+            Menu
         );
     }
 
@@ -115,6 +130,16 @@ internal sealed class PlaceablesService
     /// The packages in the Tech app that unlock props.
     /// </summary>
     public TechPackages Tech { get; }
+
+    /// <summary>
+    /// The offers of more props for EGO.
+    /// </summary>
+    public PropRebuys Rebuys { get; }
+
+    /// <summary>
+    /// Shares limits and offers with guests in online co-op.
+    /// </summary>
+    public RebuySharing Sharing { get; }
 
     /// <summary>
     /// Whether the game can show the names, pictures, and models of mods. If not, no props are made.
@@ -190,8 +215,33 @@ internal sealed class PlaceablesService
     /// <param name="data">The town's saved data.</param>
     public void Start(PlaceablesData data)
     {
+        PlaceablesData own = NetworkState.IsOnlineCoopClient ? null : data;
         Menu.Start();
-        Tech.Start(NetworkState.IsOnlineCoopClient ? null : data);
+        Tech.Start(own);
+        Rebuys.Start(own);
+        Sharing.Start();
+    }
+
+    /// <summary>
+    /// Buys more of a mod's prop, or returns false for an offer of the game.
+    /// </summary>
+    /// <param name="playerId">The actor ID of the player who buys it.</param>
+    /// <param name="entry">The offer the player chose.</param>
+    public bool TryRebuy(
+        int playerId,
+        TechTreeRebuySO.Entry entry
+    )
+    {
+        if (!Rebuys.IsOurs(entry))
+        {
+            return false;
+        }
+
+        Sharing.Buy(
+            playerId,
+            entry
+        );
+        return true;
     }
 
     /// <summary>
@@ -217,7 +267,9 @@ internal sealed class PlaceablesService
         if (IsTownOnScreen())
         {
             Tech.Refresh();
+            Rebuys.Refresh();
             Menu.Refresh();
+            Sharing.Tick();
         }
     }
 

@@ -12,6 +12,7 @@
     <Compile Include="$(ModDir)Adapters\Props\LevelMap.cs" LinkBase="SaveData\Adapters" />
     <Compile Include="$(ModDir)Adapters\Props\ModdedProps.cs" LinkBase="SaveData\Adapters" />
     <Compile Include="$(ModDir)Adapters\Props\PropService.cs" LinkBase="SaveData\Adapters" />
+    <Compile Include="$(ModDir)Adapters\Props\PropStats.cs" LinkBase="SaveData\Adapters" />
     <Compile Include="$(ModDir)Adapters\Props\StorageContents.cs" LinkBase="SaveData\Adapters" />
     <Compile Include="$(ModDir)Tests\Saves\FakeSave.cs" LinkBase="Fakes" />
     <Compile Include="$(ModDir)Tests\Api\FakeEntryHost.cs" LinkBase="Fakes" />

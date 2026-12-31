@@ -6,6 +6,7 @@ using BepInEx.Configuration;
 using BepInEx.Logging;
 using BepInEx.Unity.IL2CPP;
 using GoGoTownMods.SaveData.Core;
+using GoGoTownMods.SaveData.Core.Sharing;
 using GoGoTownMods.SaveData.Patches;
 using GoGoTownMods.SaveData.Props;
 using GoGoTownMods.SaveData.Sharing;
@@ -127,6 +128,11 @@ public sealed class Plugin : BasePlugin
     internal static PropService Props { get; private set; }
 
     /// <summary>
+    /// The channels other mods use to talk to the same mod on other computers.
+    /// </summary>
+    internal static ChannelHub Channels { get; private set; }
+
+    /// <summary>
     /// Shares objects from mods and town imports with guests in online co-op. Null when a game update broke it.
     /// </summary>
     internal static CoopSharing Sharing { get; private set; }
@@ -138,6 +144,7 @@ public sealed class Plugin : BasePlugin
     internal static void StopSharing(Exception ex)
     {
         Sharing = null;
+        Channels.Close();
         Logger.LogError($"Sharing objects from mods and towns in online co-op does not work with this version of the game. Nothing else is affected. {ex.GetBaseException().Message}");
     }
 
@@ -190,6 +197,7 @@ public sealed class Plugin : BasePlugin
             lifecycle
         );
         Entries = new EntryRegistry(lifecycle);
+        Channels = new ChannelHub(log);
 
         ModMenuApi.RegisterPage(
             PluginInfo.Guid,
@@ -253,6 +261,7 @@ public sealed class Plugin : BasePlugin
         Service = null;
         Entries = null;
         Props = null;
+        Channels = null;
         Sharing = null;
         return true;
     }
@@ -437,6 +446,7 @@ public sealed class Plugin : BasePlugin
     {
         Sharing = new CoopSharing(
             Props,
+            Channels,
             _settings,
             log
         );

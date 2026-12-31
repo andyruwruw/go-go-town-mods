@@ -134,6 +134,8 @@ namespace GoGoTownMods.SaveData.Props
 
     internal static class PropInventory
     {
+        public const int Unlimited = -1;
+
         public static GameData_Inventory_Props Find()
         {
             return null;
@@ -149,7 +151,8 @@ namespace GoGoTownMods.SaveData.Props
 
         public static void Add(
             GameData_Inventory_Props inventory,
-            PropActorType type
+            PropActorType type,
+            int limit
         )
         {
         }

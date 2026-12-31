@@ -15,6 +15,11 @@ namespace GoGoTownMods.SaveData.Props;
 internal static class PropInventory
 {
     /// <summary>
+    /// The limit of a type players can place as often as they like. The game uses the same number for it.
+    /// </summary>
+    public const int Unlimited = -1;
+
+    /// <summary>
     /// Finds the running town's list, or returns null when there is no town.
     /// </summary>
     public static GameData_Inventory_Props Find()
@@ -49,17 +54,22 @@ internal static class PropInventory
     }
 
     /// <summary>
-    /// Lets players choose a type as often as they like.
+    /// Lets players choose a type.
     /// </summary>
     /// <param name="inventory">The town's list.</param>
     /// <param name="type">The type.</param>
+    /// <param name="limit">How many can stand in the town at once, or <see cref="Unlimited"/>.</param>
     public static void Add(
         GameData_Inventory_Props inventory,
-        PropActorType type
+        PropActorType type,
+        int limit
     )
     {
-        var entry = new GameData_Inventory<PropActorType>.Entry { ID = type.GUID };
-        entry.SetInfinite();
+        var entry = new GameData_Inventory<PropActorType>.Entry
+        {
+            ID = type.GUID,
+            NonSerializedCapacity = limit,
+        };
         UidLookup.SetStruct(
             inventory.m_entries,
             type.GUID,

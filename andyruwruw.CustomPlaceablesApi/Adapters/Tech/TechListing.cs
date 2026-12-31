@@ -57,7 +57,7 @@ internal sealed class TechListing
     /// <summary>
     /// The props in it.
     /// </summary>
-    public Dictionary<RegisteredProp, PackageContents> Unlocks { get; } = new();
+    public Dictionary<RegisteredProp, PackageContents_Prop> Unlocks { get; } = new();
 
     /// <summary>
     /// Whether the running town has bought it.

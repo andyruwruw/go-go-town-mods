@@ -6,7 +6,7 @@
     <!-- Settings and town data are stored under it, so never change it once the mod is released. -->
     <PluginGuid>andyruwruw.gogotown.savedata</PluginGuid>
     <RootNamespace>GoGoTownMods.SaveData</RootNamespace>
-    <Version>1.0.0</Version>
+    <Version>1.2.0</Version>
     <Description>Lets mods store per-save data and objects they add to the game in a companion file next to each save, kept out of the game's own data so saves stay vanilla.</Description>
     <!-- Library mod: other mods reference this DLL, so it must not also expose Shared's public types. -->
     <IncludeSharedSource>false</IncludeSharedSource>

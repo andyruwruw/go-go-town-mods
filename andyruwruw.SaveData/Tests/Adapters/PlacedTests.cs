@@ -1,11 +1,15 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
+using Core.Achievements;
 using Core.Actors;
 using Core.Actors.Components;
 using Core.Actors.Dockable;
 using Core.Actors.Modules;
 using Core.Actors.Types;
+using Core.Common;
 using Core.Triggers;
+using GoGoTownMods.SaveData;
 using Xunit;
 
 namespace GoGoTownMods.Tests.SaveDataProps;
@@ -72,6 +76,35 @@ public sealed class PlacedTests
         Assert.Contains(
             crate.Id,
             zone.CurrentTriggers
+        );
+        Assert.Empty(session.Log.Errors);
+    }
+
+    [Fact]
+    public void AchievementCountsOfProps_StayOutOfTheSave_AndAreBackAfterIt()
+    {
+        using var session = new PropSession();
+        PropActorType bench = session.Asset<PropActorType>("bench");
+        var painted = new Il2CppSystem.Collections.Generic.Dictionary<ScriptableObjectWithGUID, int>
+        {
+            [bench] = 2,
+            [session.Crate] = 3,
+        };
+        FakeTown.Now.Stats.m_actorTypeStats[AchievementStatUnlock.ECode.PAINT_OBJECT] = painted;
+
+        session.Save();
+
+        Assert.Equal(
+            new Dictionary<string, int> { ["bench"] = 2 },
+            session.SavedCounts
+        );
+        Assert.Equal(
+            2,
+            painted[bench]
+        );
+        Assert.Equal(
+            3,
+            painted[session.Crate]
         );
         Assert.Empty(session.Log.Errors);
     }
@@ -267,5 +300,15 @@ public sealed class PlacedTests
         session.Reload();
 
         Assert.Empty(FakeTown.Now.Actors.m_actors);
+    }
+
+    [Fact]
+    public void ALimit_NeedsATown_AndIsNeverNegative()
+    {
+        using var session = new PropSession();
+        ModdedProp crate = session.Props.Modded.Find($"{PropSession.ModId}/crate");
+
+        Assert.Throws<ArgumentOutOfRangeException>(() => crate.UnlockUpTo(-1));
+        Assert.Throws<InvalidOperationException>(() => crate.UnlockUpTo(4));
     }
 }

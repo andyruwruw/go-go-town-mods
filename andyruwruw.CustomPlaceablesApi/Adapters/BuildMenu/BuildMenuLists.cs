@@ -39,10 +39,15 @@ internal sealed class BuildMenuLists
     private readonly TechPackages _tech;
 
     /// <summary>
-    /// Whether players can choose each prop, by key. Empty when a town starts, because a new sandbox town unlocks every
-    /// prop, also ones that are turned off.
+    /// Knows how many of each prop the town may have.
     /// </summary>
-    private readonly Dictionary<string, bool> _offered = new(StringComparer.Ordinal);
+    private readonly PropRebuys _rebuys;
+
+    /// <summary>
+    /// Whether players can choose each prop, and how many the town may have or null for no limit, by key. Empty when a
+    /// town starts, because a new sandbox town unlocks every prop, also ones that are turned off.
+    /// </summary>
+    private readonly Dictionary<string, (bool IsOffered, int? Limit)> _offered = new(StringComparer.Ordinal);
 
     /// <summary>
     /// Starts with the props registered so far and later.
@@ -50,17 +55,20 @@ internal sealed class BuildMenuLists
     /// <param name="props">Every prop mods registered.</param>
     /// <param name="categories">The menus of mods.</param>
     /// <param name="tech">The packages that unlock props.</param>
+    /// <param name="rebuys">Knows how many of each prop the town may have.</param>
     /// <param name="isTabTurnedOn">Whether the player wants the MODDED OBJECTS tab.</param>
     public BuildMenuLists(
         IReadOnlyList<RegisteredProp> props,
         CategoryBook categories,
         TechPackages tech,
+        PropRebuys rebuys,
         Func<bool> isTabTurnedOn
     )
     {
         _props = props;
         _categories = categories;
         _tech = tech;
+        _rebuys = rebuys;
         _isTabTurnedOn = isTabTurnedOn;
     }
 
@@ -155,24 +163,33 @@ internal sealed class BuildMenuLists
     }
 
     /// <summary>
-    /// Lets players choose the props that are unlocked, and no others.
+    /// Lets players choose the props that are unlocked, as many as the town may have, and no others.
     /// </summary>
     public void Refresh()
     {
         foreach (RegisteredProp prop in _props)
         {
             prop.Refresh(_tech.IsUnlocked(prop));
+            (bool IsOffered, int? Limit) now = (prop.IsOffered, prop.IsOffered ? _rebuys.LimitOf(prop) : null);
             if (prop.Type == null || (_offered.TryGetValue(
                 prop.Key,
-                out bool wasOffered
-            ) && wasOffered == prop.IsOffered))
+                out (bool IsOffered, int? Limit) before
+            ) && before == now))
             {
                 continue;
             }
 
             SimManager.WaitForSimWindow();
-            prop.Registration.IsUnlocked = prop.IsOffered;
-            _offered[prop.Key] = prop.IsOffered;
+            if (now.Limit is int limit)
+            {
+                prop.Registration.UnlockUpTo(limit);
+            }
+            else
+            {
+                prop.Registration.IsUnlocked = now.IsOffered;
+            }
+
+            _offered[prop.Key] = now;
         }
     }
 

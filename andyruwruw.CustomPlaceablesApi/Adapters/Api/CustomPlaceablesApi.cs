@@ -7,6 +7,7 @@ using Core.Common;
 using Core.Localization;
 using Core.TechTree;
 using GoGoTownMods.CustomPlaceables.Core.Props;
+using GoGoTownMods.CustomPlaceables.Core.Tech;
 using GoGoTownMods.CustomPlaceables.Props;
 using GoGoTownMods.SaveData;
 using UnityEngine;
@@ -89,8 +90,10 @@ public static class CustomPlaceablesApi
     /// The tier of the tech tree it is in, from 1. A number past the last tier means the last one.
     /// </param>
     /// <param name="create">
-    /// Makes the package, once, after all props. Its <c>Contents</c> are <c>PackageContents_Prop</c>s of your props. An
-    /// <c>EGOCost</c> of 0 becomes the usual price in that tier, and without an <c>Icon</c> it gets one of the game's.
+    /// Makes the package, once, after all props. Its <c>Contents</c> are <c>PackageContents_Prop</c>s of your props.
+    /// Their <c>m_quantity</c> is how many the town may have, or -1 for no limit, which is what you get if you leave it
+    /// alone. An <c>EGOCost</c> of 0 becomes the usual price in that tier, and without an <c>Icon</c> it gets one of
+    /// the game's.
     /// </param>
     public static void RegisterPackage(
         string modId,
@@ -104,6 +107,37 @@ public static class CustomPlaceablesApi
             id,
             tier,
             create ?? throw new ArgumentNullException(nameof(create))
+        );
+    }
+
+    /// <summary>
+    /// Lets players buy more of a prop with EGO, like the game's own: in the Tech app's Rebuy tab, and in the build
+    /// menu once they have placed all they may have. Call it in Load, and again to change the numbers.
+    ///
+    /// Only matters for a prop with an <c>m_quantity</c> in a package. The offer is there once the town has bought
+    /// that.
+    /// </summary>
+    /// <param name="prop">What <see cref="RegisterProp"/> returned.</param>
+    /// <param name="amount">How many more each purchase adds. A change also counts for earlier purchases.</param>
+    /// <param name="cost">The price of the first purchase in EGO.</param>
+    /// <param name="increase">How much more each further purchase costs.</param>
+    /// <param name="maxCost">The price at which it stops going up, or 0 for never.</param>
+    public static void SetRebuy(
+        ModdedProp prop,
+        int amount,
+        int cost,
+        int increase = 0,
+        int maxCost = 0
+    )
+    {
+        Plugin.Service.Rebuys.Offer(
+            prop ?? throw new ArgumentNullException(nameof(prop)),
+            new RebuyOffer(
+                amount,
+                cost,
+                increase,
+                maxCost
+            )
         );
     }
 

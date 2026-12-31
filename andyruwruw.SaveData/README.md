@@ -31,6 +31,8 @@ The data goes in a file next to the save, called `<save>.mods.dsv`. All mods sha
 
 If a mod is removed, its data stays in the file and gets used again if the mod comes back. If one mod fails to save its data, the others still save theirs.
 
+The game's own save only remembers which modded objects you've already looked at, so they aren't marked as new every time you load. The game ignores that when the mod is gone.
+
 ### Modded placed objects
 
 Mods use `SaveDataApi.RegisterProp` to add new kinds of objects to the game. To the game they are the same as its own, so building, moving, and deleting them works as usual.

@@ -19,7 +19,7 @@ namespace GoGoTownMods.CustomPlaceables;
 [BepInPlugin(PluginInfo.Guid, PluginInfo.Name, PluginInfo.Version)]
 [BepInDependency("laernutrades.gogotown.modcore")]
 [BepInDependency("laernutrades.gogotown.modmenu", ">=1.0.2")]
-[BepInDependency(SaveDataApi.Guid, ">=1.0.0")]
+[BepInDependency(SaveDataApi.Guid, ">=1.2.0")]
 [BepInProcess("GGT.exe")]
 public sealed class Plugin : BasePlugin
 {
@@ -78,7 +78,10 @@ public sealed class Plugin : BasePlugin
             _showModdedObjectsTab
         );
 
-        Service = new PlaceablesService(() => _showModdedObjectsTab.Value);
+        Service = new PlaceablesService(
+            () => _showModdedObjectsTab.Value,
+            SaveDataApi.OpenChannel(PluginInfo.Guid)
+        );
         ApplyPatches();
         _saved = SaveDataApi.Open<PlaceablesData>(PluginInfo.Guid);
         _saved.Loaded += OnWorldLoaded;
@@ -118,6 +121,11 @@ public sealed class Plugin : BasePlugin
         }
 
         Service.Tech.Works = TechPatches.All.All(TryPatch);
+        Service.Rebuys.Works = RebuyPatches.All.All(TryPatch);
+        if (!Service.Rebuys.Works)
+        {
+            Log.LogError("More of mods' props can't be bought with this version of the game, so there is no limit on them.");
+        }
     }
 
     /// <summary>

@@ -61,7 +61,7 @@ public sealed class ModdedProp
     /// Whether the build menu of the running town offers it.
     ///
     /// The game's save has a list of these. SaveData keeps your prop out of it, so set this in every town, also as a
-    /// guest.
+    /// guest. True lets players place it as often as they like. For a limit, use <see cref="UnlockUpTo"/>.
     /// </summary>
     public bool IsUnlocked
     {
@@ -76,27 +76,47 @@ public sealed class ModdedProp
 
         set
         {
-            GameData_Inventory_Props inventory = Type == null ? null : PropInventory.Find();
-            if (inventory == null)
-            {
-                throw new InvalidOperationException($"{Key}: wait until a town is loaded.");
-            }
-
             if (value)
             {
                 PropInventory.Add(
-                    inventory,
-                    Type
+                    FindInventory(),
+                    Type,
+                    PropInventory.Unlimited
                 );
             }
             else
             {
                 PropInventory.Remove(
-                    inventory,
+                    FindInventory(),
                     Type
                 );
             }
         }
+    }
+
+    /// <summary>
+    /// Offers it in the build menu of the running town, with a limit on how many can stand there at once.
+    ///
+    /// The game counts them, shows how many are left, and gives one back when one is deleted. If more than that stand
+    /// already, they stay. Like <see cref="IsUnlocked"/>, set it in every town, and again to change the limit.
+    /// </summary>
+    /// <param name="quantity">The number of them, 0 or more.</param>
+    public void UnlockUpTo(int quantity)
+    {
+        if (quantity < 0)
+        {
+            throw new ArgumentOutOfRangeException(
+                nameof(quantity),
+                quantity,
+                $"{Key}: for no limit, set IsUnlocked to true."
+            );
+        }
+
+        PropInventory.Add(
+            FindInventory(),
+            Type,
+            quantity
+        );
     }
 
     /// <summary>
@@ -128,5 +148,14 @@ public sealed class ModdedProp
             before,
             after
         );
+    }
+
+    /// <summary>
+    /// Returns the running town's list of what players can choose, or throws when there is none or no type yet.
+    /// </summary>
+    private GameData_Inventory_Props FindInventory()
+    {
+        return (Type == null ? null : PropInventory.Find())
+            ?? throw new InvalidOperationException($"{Key}: wait until a town is loaded.");
     }
 }

@@ -2,7 +2,6 @@
 <img width="800px" src="../media/custom-placeables-api-banner.jpg" />
 </p>
 
-
 CustomPlaceablesApi is a shared helper that other Go-Go Town mods can use to add their own objects to the build menu.
 
 It handles menus, icons, models, prices, materials, and unlocks. On its own it adds nothing. Placed objects are kept by [SaveData](../andyruwruw.SaveData) in a separate file next to the save, so the town still loads if a mod breaks or is removed.
@@ -22,7 +21,7 @@ Install the following first:
 
 - [BepInEx 6 Mod Loader for GGT](https://www.nexusmods.com/gogotown/mods/2)
 - [LaernuTrades.GGTModMenu](https://www.nexusmods.com/gogotown/mods/3)
-- [andyruwruw.SaveData](https://www.nexusmods.com/gogotown/mods/11)
+- [andyruwruw.SaveData](https://www.nexusmods.com/gogotown/mods/11) 1.1.0 or newer
 
 Then download andyruwruw.CustomPlaceablesApi. Close the game, then extract the BepInEx folder from the zip into the Go-Go Town! game folder and let Windows merge the folders.
 
@@ -46,11 +45,13 @@ If an object needs materials, placing it puts up a construction site. The materi
 
 Players can build an object from the start, or unlock it with a package they buy for EGO in the Tech app. Mods can also use their own rule, such as finishing a quest or reaching a town level. In a sandbox town, everything in a package is already unlocked.
 
-Packages are kept out of the game's own save. If a mod is removed, `SaveData` remembers what the town bought, and it's still unlocked if the mod comes back.
+A package can give you a number of an object, such as 4 benches. The build menu shows how many you have left, and deleting one gives you its spot back. If the mod offers more, you buy them with EGO in the Rebuy tab of the Tech app, or right in the build menu when you run out.
+
+Packages and rebuys are kept out of the game's own save. If a mod is removed, `SaveData` remembers what the town bought, and it's still unlocked if the mod comes back.
 
 ### Online co-op
 
-Guests see and can build the objects if they have the same mods. Guests without them can still join, but don't see the objects and can walk through them.
+Guests see and can build the objects if they have the same mods. Guests without them can still join, but don't see the objects and can walk through them. Only players on the host's computer can buy more of an object, and guests can't see how many are left.
 
 # Usage
 
@@ -178,3 +179,17 @@ private TechTreeSO.Package CreateGardenPackage()
 ```
 
 If you don't set an `EGOCost`, it gets the usual price for its tier.
+
+Players can place as many statues as they like. For a limit, set `m_quantity` next to `m_item`, and use `SetRebuy` in `Load` to sell more. This gives 2 per purchase, for 20 EGO at first, 10 more each time, and never over 120:
+
+```csharp
+CustomPlaceablesApi.SetRebuy(
+    _statue,
+    2,
+    20,
+    10,
+    120
+);
+```
+
+`SetRebuy` needs version 1.1.0, so ask for `">=1.1.0"` in your `BepInDependency`.

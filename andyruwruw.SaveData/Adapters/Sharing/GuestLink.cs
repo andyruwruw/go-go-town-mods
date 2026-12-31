@@ -11,8 +11,8 @@ using Il2CppInterop.Runtime.InteropTypes.Arrays;
 namespace GoGoTownMods.SaveData.Sharing;
 
 /// <summary>
-/// The guest's side of online co-op: agrees with the host on the props of mods both have, and imports the host's
-/// town when the player asks.
+/// The guest's side of online co-op: agrees with the host on the props of mods both have, passes on messages of mods,
+/// and imports the host's town when the player asks.
 ///
 /// It stays silent until it sees the host's greeting.
 /// </summary>
@@ -32,6 +32,11 @@ internal sealed class GuestLink : ShareLink
     /// The props mods added to this player's game.
     /// </summary>
     private readonly ModdedProps _props;
+
+    /// <summary>
+    /// The channels of other mods.
+    /// </summary>
+    private readonly ChannelHub _channels;
 
     /// <summary>
     /// The player's settings.
@@ -89,16 +94,19 @@ internal sealed class GuestLink : ShareLink
     /// </summary>
     /// <param name="props">The props mods added to this player's game.</param>
     /// <param name="towns">Saves an imported town on this machine.</param>
+    /// <param name="channels">The channels of other mods.</param>
     /// <param name="settings">The player's settings, read every frame.</param>
     /// <param name="log">The log to write problems to.</param>
     public GuestLink(
         ModdedProps props,
         ITownStore towns,
+        ChannelHub channels,
         SaveDataSettings settings,
         ISaveDataLog log
     ) : base(log)
     {
         _props = props;
+        _channels = channels;
         _settings = settings;
         Import = new TownImport(
             towns,
@@ -228,6 +236,7 @@ internal sealed class GuestLink : ShareLink
     {
         _takesObjects = false;
         Import.Stop();
+        _channels.Disconnect();
         _incoming = new ShareText();
         StartOver();
         lock (_received)
@@ -248,14 +257,21 @@ internal sealed class GuestLink : ShareLink
             HostMessage message = _incoming.Read<HostMessage>(piece);
             if (message?.Types != null)
             {
-                Take(message.Types);
+                Take(message);
             }
 
             if (message?.Town != null)
             {
                 Import.Take(message.Town);
             }
+
+            if (message?.Mod != null)
+            {
+                _channels.Take(message.Mod);
+            }
         }
+
+        SendModMessages();
 
         if (_answered)
         {
@@ -302,11 +318,12 @@ internal sealed class GuestLink : ShareLink
 
     /// <summary>
     /// Uses the host's numbers for the types both have, and tells the host which ones that are, so it sends their
-    /// objects.
+    /// objects. Then it connects the mods both have.
     /// </summary>
-    /// <param name="numbers">The host's numbers by key.</param>
-    private void Take(Dictionary<string, int> numbers)
+    /// <param name="message">The host's answer to a hello.</param>
+    private void Take(HostMessage message)
     {
+        Dictionary<string, int> numbers = message.Types;
         List<string> both = _props.UseNumbers(_takesObjects ? numbers : new Dictionary<string, int>());
         _answered = true;
         Log.Info($"Connected to the host's SaveData. Both have {both.Count} of the host's {numbers.Count} props from mods.");
@@ -314,7 +331,24 @@ internal sealed class GuestLink : ShareLink
         {
             Protocol = ShareGreeting.Protocol,
             Types = both,
+            Channels = _takesObjects ? _channels.Mods : new List<string>(),
         });
+        _channels.Connect(_takesObjects ? message.Channels : null);
+    }
+
+    /// <summary>
+    /// Sends what mods have for the host.
+    /// </summary>
+    private void SendModMessages()
+    {
+        foreach (ModMessage message in _channels.TakeOutgoing())
+        {
+            Send(new ShareReply
+            {
+                Protocol = ShareGreeting.Protocol,
+                Mod = message,
+            });
+        }
     }
 
     /// <summary>

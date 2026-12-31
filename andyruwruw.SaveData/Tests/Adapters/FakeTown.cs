@@ -23,6 +23,8 @@ public sealed class FakeTown
 
     public ActorManager Actors { get; } = new();
 
+    public AchievementStats Stats { get; } = new();
+
     public bool IsLevelLoaded { get; set; } = true;
 
     /// <summary>The game's list of all components of one type, by actor ID.</summary>

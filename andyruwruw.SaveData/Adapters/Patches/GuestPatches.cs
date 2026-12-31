@@ -24,6 +24,7 @@ internal static class GuestPatches
         typeof(GuestRemovedComponentPatch),
         typeof(GuestDestroyedPatch),
         typeof(GuestMenuPatch),
+        typeof(GuestStatsPatch),
     };
 }
 
@@ -192,6 +193,38 @@ internal static class GuestMenuPatch
     {
         __state = Plugin.Props != null && a_serializer?.TryCast<SerializerNetworkWrite>() != null
             ? PropInventory.TakeOut(Plugin.Props.Modded.All)
+            : null;
+    }
+
+    /// <summary>
+    /// Puts them back, also when writing failed.
+    /// </summary>
+    /// <param name="__state">Puts them back.</param>
+    private static void Finalizer(Action __state)
+    {
+        __state?.Invoke();
+    }
+}
+
+/// <summary>
+/// The game writes its counts for achievements, for a save or for a guest who joins.
+/// </summary>
+[HarmonyPatch(typeof(AchievementStats), nameof(AchievementStats.Serialize))]
+internal static class GuestStatsPatch
+{
+    /// <summary>
+    /// Takes counts of props of mods out, because the guest may not have them. For a save, <see cref="ActorKeeper"/>
+    /// does the same.
+    /// </summary>
+    /// <param name="a_serializer">What the game writes to.</param>
+    /// <param name="__state">Puts them back.</param>
+    private static void Prefix(
+        Serializer a_serializer,
+        out Action __state
+    )
+    {
+        __state = Plugin.Props != null && a_serializer?.TryCast<SerializerNetworkWrite>() != null
+            ? PropStats.TakeOut(Plugin.Props.Modded.All)
             : null;
     }
 

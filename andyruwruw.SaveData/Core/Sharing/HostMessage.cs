@@ -18,7 +18,7 @@ internal sealed class HostMessage
 
     /// <summary>
     /// The mods that have a <see cref="CoopChannel"/> on the host, sent with <see cref="Types"/>. Missing from versions
-    /// before 1.2.0.
+    /// before 1.1.0.
     /// </summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public List<string> Channels { get; set; }

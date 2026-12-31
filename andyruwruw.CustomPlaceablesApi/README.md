@@ -51,7 +51,7 @@ Packages and rebuys are kept out of the game's own save. If a mod is removed, `S
 
 ### Online co-op
 
-Guests see and can build the objects if they have the same mods. Guests without them can still join, but don't see the objects and can walk through them. Only players on the host's computer can buy more of an object, and guests can't see how many are left.
+Guests see and can build the objects if they have the same mods. Guests without them can still join, but don't see the objects and can walk through them. Guests also see how many of an object are left, and can buy more if the host lets them spend EGO.
 
 # Usage
 

@@ -2,13 +2,14 @@
 
 Record of all versions and changes.
 
-## v1.1.0 EGO Rebuys
+## v1.1.0 EGO Rebuys and Co-op Messages
 
 For mod authors
 - `ModdedProp.UnlockUpTo` lets players place an object only a number of times. The build menu shows how many are left
+- `SaveDataApi.OpenChannel` lets your mod send its own messages between host and guests in online co-op
 
 For players
-- Nothing changes. You only need this version if another mod asks for it, such as [CustomPlaceablesApi 1.1.0](../andyruwruw.CustomPlaceablesApi/CHANGELOG.md)
+- Nothing changes. You only need this version if another mod asks for it, such as [CustomPlaceablesApi 1.1.0](../andyruwruw.CustomPlaceablesApi/CHANGELOG.md). In online co-op, host and guests both need it then.
 
 ## v1.0.1 Fix Achievements
 

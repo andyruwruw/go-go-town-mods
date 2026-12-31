@@ -16,6 +16,7 @@ See `andyruwruw.SaveData/Adapters/Api/` and `andyruwruw.SaveData/Core/Api/`.
 | Add a statue, a bench, or a structure to the build menu | [CustomPlaceablesApi](../../andyruwruw.CustomPlaceablesApi/documentation/CUSTOM_PLACEABLES_API.md) |
 | Add a prop to the game without CustomPlaceablesApi | [Adding props to the game](#adding-props-to-the-game) |
 | Know what guests get | [Online co-op](#online-co-op) |
+| Send something to guests, or to the host | [Messages between host and guests](#messages-between-host-and-guests) |
 | Understand a line in the log | [Troubleshooting](#troubleshooting) |
 
 ## Quick start
@@ -465,7 +466,7 @@ The town belongs to the host's save, so only the host's game stores mod data. Yo
 | Your props | As the game's own | As the game's own, when they have SaveData and your mod. Guests with the game's permission to build can place, move, and delete them. |
 
 - **A guest's default is not the town's data.** Check that `World` is `WorldLoadKind.MultiplayerJoin` before you act on it or show it.
-- **SaveData doesn't send your data to guests,** only the placed props themselves. If guests need more, send it yourself. `andyruwruw.SaveData/Adapters/Sharing/` shows how SaveData does it. Only one mod can listen to a message number. Taken: `NET_VERIFY` (144, Storage Plus), 213 (SaveData), and 214 (Assorted Patches).
+- **SaveData doesn't send your data to guests,** only the placed props themselves. If guests need more, [send it through a channel](#messages-between-host-and-guests).
 - **Guests without the mods can still join.** They get one chat message. They don't see props of mods, and can walk through them. They don't see items in or on those props either, until somebody takes them out.
 - **Only props that both have are shared.** A guest can't see one they don't have, and can't place one the host doesn't have. Register the same props on every computer, whatever your settings say.
 - Host and guest should have the same version of your mod. If a prop has another size there, it covers other cells than on the host.
@@ -476,6 +477,51 @@ A guest who may manage the town can press IMPORT THIS TOWN in the pause menu and
 - The new owner may not have your mod. That is the same as removing it: the data is kept, and what you held out of the save is not in the town.
 
 Online co-op has not been tested in the game yet.
+
+### Messages between host and guests
+
+`SaveDataApi.OpenChannel` gives your mod a channel to the other computers in an online game that have it too. It needs version 1.1.0 on every computer, so ask for `">=1.1.0"` in your `BepInDependency`.
+
+```csharp
+private CoopChannel _channel;
+
+public override void Load()
+{
+    _channel = SaveDataApi.OpenChannel(Guid);
+    _channel.GuestJoined += OnGuestJoined;
+    _channel.ReceivedFromGuest += OnAsked;
+    _channel.ReceivedFromHost += OnTold;
+    _channel.Disconnected += OnDisconnected;
+}
+
+private void OnHarvest()
+{
+    _farm.Value.Harvests++;
+    _channel.SendToGuests(BitConverter.GetBytes(_farm.Value.Harvests));
+}
+```
+
+| On the host | |
+|---|---|
+| `GuestJoined` (`Action<CoopGuest>`) | A guest who has your mod is in the town. Send them everything they need to know. |
+| `GuestLeft` (`Action<CoopGuest>`) | They are gone. |
+| `ReceivedFromGuest` (`Action<CoopGuest, byte[]>`) | A guest has sent you a message. |
+| `Guests` | The guests who have your mod. One is a computer, and can have several players on it. |
+| `Send(guest, data)`, `SendToGuests(data)` | Sends a message to one of them, or to all. |
+
+| On a guest | |
+|---|---|
+| `Connected`, `Disconnected` (`Action`) | The host has your mod too, and the online game is over. |
+| `ReceivedFromHost` (`Action<byte[]>`) | The host has sent you a message. |
+| `IsConnected` | True in between. |
+| `SendToHost(data)` | Sends the host a message. Does nothing while `IsConnected` is false. |
+
+- Messages arrive complete and in the order you sent them, on the main thread. One has at most `CoopChannel.MaxLength` bytes (32 KB). `Send` throws for a longer one, so split it.
+- Put a version number at the start of your messages. Host and guest can have different versions of your mod.
+- **Don't believe a guest.** Check on the host that they may do what they ask for. When a message names a player, `guest.HasPlayer(playerId)` tells whether that player is on their computer, and `PlayerPermissionSO.HasPermission` what the host lets them do.
+- A guest can connect again without leaving the town. You get `GuestLeft` and `GuestJoined` then, or `Disconnected` and `Connected` on the guest, so start over there.
+- The channel is there while `SHARE OBJECTS ONLINE` is on for both, and any mod has added a prop to the host's game. Without one, SaveData has nothing to tell guests about and stays silent.
+- An error in one of your handlers is logged with your mod's ID and stops nothing else.
 
 ## Settings players see
 
@@ -595,5 +641,7 @@ In online co-op:
 `SaveDataError`: `Problem` (`SaveDataProblem`), `Message`, `Exception`.
 
 `SaveDataOptions<T>`, all optional: `Version` (default 1), `Upgrade` (`Func<int, JsonNode, JsonNode>`), `CreateDefault` (`Func<T>`).
+
+`CoopChannel`, from `SaveDataApi.OpenChannel(modId)`: [Messages between host and guests](#messages-between-host-and-guests). Opening it again returns the same one.
 
 All members are main thread only. On guests in online co-op: [Online co-op](#online-co-op).

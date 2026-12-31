@@ -1,0 +1,63 @@
+<Project>
+  <!-- How this mod is built. Every mod folder has the same file, so change all of them together. What is special about a
+       mod (name, GUID, version, more references) is in its csproj. -->
+
+  <!-- Machine-specific overrides such as a different GameDir, in this folder or one above it. -->
+  <PropertyGroup>
+    <UserProps>$([MSBuild]::GetPathOfFileAbove('Directory.Build.props.user', '$(MSBuildThisFileDirectory)'))</UserProps>
+  </PropertyGroup>
+  <Import Project="$(UserProps)" Condition="'$(UserProps)' != ''" />
+
+  <PropertyGroup>
+    <GameDir Condition="'$(GameDir)' == ''">C:\Program Files (x86)\Steam\steamapps\common\Go-Go Town!</GameDir>
+    <BepInExDir>$(GameDir)\BepInEx</BepInExDir>
+    <ModsDir>$([MSBuild]::NormalizeDirectory('$(MSBuildThisFileDirectory)', '..'))</ModsDir>
+    <!-- Source that all mods share. A copy in the mod's own folder comes first, which lets the folder build anywhere. -->
+    <SharedDir>$(MSBuildThisFileDirectory)shared\</SharedDir>
+    <SharedDir Condition="!Exists('$(SharedDir)')">$(ModsDir)shared\</SharedDir>
+    <!-- The tests are projects of their own, so nothing of them gets into the mod. -->
+    <DefaultItemExcludes>$(DefaultItemExcludes);shared\**;Tests\**</DefaultItemExcludes>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <TargetFramework>net6.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    <AnalysisLevel>latest</AnalysisLevel>
+    <!-- Needed for IDE0005 (unused usings) to run on build; missing XML docs are not enforced. -->
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591;CS1573</NoWarn>
+    <Authors>andyruwruw</Authors>
+    <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <GenerateDependencyFile>false</GenerateDependencyFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="$(BepInExDir)\core\BepInEx.Core.dll" Private="false" />
+    <Reference Include="$(BepInExDir)\core\BepInEx.Unity.IL2CPP.dll" Private="false" />
+    <Reference Include="$(BepInExDir)\core\BepInEx.Unity.Common.dll" Private="false" />
+    <Reference Include="$(BepInExDir)\core\0Harmony.dll" Private="false" />
+    <Reference Include="$(BepInExDir)\core\Il2CppInterop.Runtime.dll" Private="false" />
+    <Reference Include="$(BepInExDir)\core\Il2CppInterop.Common.dll" Private="false" />
+    <Reference Include="$(BepInExDir)\interop\Il2Cppmscorlib.dll" Private="false" />
+    <Reference Include="$(BepInExDir)\interop\Il2CppSystem.Core.dll" Private="false" />
+    <Reference Include="$(BepInExDir)\interop\DWC.Core.dll" Private="false" />
+    <Reference Include="$(BepInExDir)\interop\UnityEngine.CoreModule.dll" Private="false" />
+    <Reference Include="$(BepInExDir)\interop\UnityEngine.dll" Private="false" />
+    <!-- shared\SettingsSections.cs: the game's options derive from UnityEngine.UI types, their labels are TextMeshPro. -->
+    <Reference Include="$(BepInExDir)\interop\UnityEngine.UI.dll" Private="false" />
+    <Reference Include="$(BepInExDir)\interop\Unity.TextMeshPro.dll" Private="false" />
+    <Reference Include="$(BepInExDir)\plugins\LaernuTrades.GGTModCore\LaernuTrades.GGTModCore.dll" Private="false" />
+    <Reference Include="$(BepInExDir)\plugins\LaernuTrades.GGTModMenu\LaernuTrades.GGTModMenu.dll" Private="false" />
+  </ItemGroup>
+
+  <!-- Library mods that other mods reference don't take it (IncludeSharedSource=false), so two referenced assemblies never
+       expose the same public type. -->
+  <ItemGroup>
+    <Compile Include="$(SharedDir)**\*.cs" LinkBase="Shared" Condition="'$(IncludeSharedSource)' != 'false'" />
+    <None Include="CHANGELOG.md;README.txt" Condition="Exists('README.txt')" />
+  </ItemGroup>
+</Project>

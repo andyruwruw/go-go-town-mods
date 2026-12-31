@@ -144,3 +144,28 @@ private void OnSaving(FarmData farm)
 ```
 
 Check `SaveDataApi.CanHoldOut` before you make changes like this. If it's false, SaveData can't take them out, and they would end up in the save.
+
+## 5. Tell guests what happens
+
+In online co-op, your mod runs on the computers of host and guests, but only the host has the town's data. A channel carries your own messages between the two.
+
+```csharp
+private CoopChannel _channel;
+
+public override void Load()
+{
+    _channel = SaveDataApi.OpenChannel(Guid);
+    _channel.GuestJoined += OnGuestJoined;
+    _channel.ReceivedFromHost += OnReceived;
+}
+
+private void OnGuestJoined(CoopGuest guest)
+{
+    _channel.Send(
+        guest,
+        JsonSerializer.SerializeToUtf8Bytes(_farm.Value)
+    );
+}
+```
+
+Players without your mod never get any of it. `OpenChannel` needs version 1.1.0, so ask for `">=1.1.0"` in your `BepInDependency`. More in the [API guide](documentation/SAVEDATA_API.md#messages-between-host-and-guests).

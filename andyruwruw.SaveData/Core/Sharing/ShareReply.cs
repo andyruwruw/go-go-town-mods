@@ -23,7 +23,7 @@ internal sealed class ShareReply
 
     /// <summary>
     /// The mods that have a <see cref="CoopChannel"/> on the guest's computer, sent with <see cref="Types"/>. Missing
-    /// from versions before 1.2.0.
+    /// from versions before 1.1.0.
     /// </summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public List<string> Channels { get; set; }
@@ -36,7 +36,7 @@ internal sealed class ShareReply
 
     /// <summary>
     /// A message of another mod. Only for a host that has sent its <see cref="HostMessage.Channels"/>, because versions
-    /// before 1.2.0 take it for a hello.
+    /// before 1.1.0 take it for a hello.
     /// </summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public ModMessage Mod { get; set; }

@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="MoreServiceEmployees.csproj" />
+  <Folder Name="/tests/">
+    <Project Path="Tests/MoreServiceEmployees.Tests.csproj" />
+  </Folder>
+</Solution>

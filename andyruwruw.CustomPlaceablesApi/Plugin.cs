@@ -19,7 +19,7 @@ namespace GoGoTownMods.CustomPlaceables;
 [BepInPlugin(PluginInfo.Guid, PluginInfo.Name, PluginInfo.Version)]
 [BepInDependency("laernutrades.gogotown.modcore")]
 [BepInDependency("laernutrades.gogotown.modmenu", ">=1.0.2")]
-[BepInDependency(SaveDataApi.Guid, ">=1.2.0")]
+[BepInDependency(SaveDataApi.Guid, ">=1.1.0")]
 [BepInProcess("GGT.exe")]
 public sealed class Plugin : BasePlugin
 {

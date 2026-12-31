@@ -189,7 +189,7 @@ public static class SaveDataApi
     /// Opens your mod's channel between host and guests in online co-op. Call it once, from Load or OnLoaded, and keep
     /// the result. If it is already open, you get the same one again.
     ///
-    /// It connects players who both have your mod, and SHARE OBJECTS ONLINE turned on. Needs SaveData 1.2.0, and a prop
+    /// It connects players who both have your mod, and SHARE OBJECTS ONLINE turned on. Needs SaveData 1.1.0, and a prop
     /// from <see cref="RegisterProp"/>, because SaveData only looks for guests when there are props to share.
     /// </summary>
     /// <param name="modId">Your plugin's GUID, the same on every computer.</param>

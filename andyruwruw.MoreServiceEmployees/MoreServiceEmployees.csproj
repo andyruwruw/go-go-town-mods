@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <!-- The name of the DLL, of its folder in BepInEx\plugins, and of the mod in logs. -->
+    <AssemblyName>andyruwruw.MoreServiceEmployees</AssemblyName>
+    <Product>$(AssemblyName)</Product>
+    <!-- Settings and town data are stored under it, so never change it once the mod is released. -->
+    <PluginGuid>andyruwruw.gogotown.moreserviceemployees</PluginGuid>
+    <RootNamespace>GoGoTownMods.MoreServiceEmployees</RootNamespace>
+    <Version>1.0.0</Version>
+    <Description>Adds extra worker slots to maintenance and courier buildings, kept out of the game's save data.</Description>
+    <StrictStyle>true</StrictStyle>
+    <StrictOrder>true</StrictOrder>
+    <!-- Compiles against SaveData's last build (see Directory.Build.targets); users install it separately. -->
+    <UsesSaveData>true</UsesSaveData>
+  </PropertyGroup>
+</Project>

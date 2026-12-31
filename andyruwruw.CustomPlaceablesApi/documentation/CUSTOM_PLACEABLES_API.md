@@ -434,9 +434,9 @@ public sealed class BeltNetwork
 Guests who have your mod see its props. If the game lets them build in the town, they can also place, move, and delete them, with the same messages as for the game's own. Guests without your mod don't see them and can walk through them.
 
 - Register the same props on every computer. Only what both sides have can be used.
-- What you do beyond the game's own code, such as moving items along a belt, you have to send to guests yourself.
+- What you do beyond the game's own code, such as moving items along a belt, you have to send to guests yourself. SaveData has [a channel](../../andyruwruw.SaveData/documentation/SAVEDATA_API.md#messages-between-host-and-guests) for that.
 - The function that says whether a prop is unlocked is asked on each computer. A package counts as bought for everyone.
-- Only players on the host's computer can use `SetRebuy` offers. Guests don't see a limit, but the host's game refuses what goes over it.
+- Limits and `SetRebuy` offers work for guests too. They see the host's numbers and prices, whatever you set on theirs. The host's game checks each purchase, and that the host lets them spend EGO.
 
 ## API reference
 

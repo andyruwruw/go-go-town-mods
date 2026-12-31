@@ -1,5 +1,5 @@
 <p align="center">
-<img width="800px" src="../media/save-data-banner.jpg" />
+<img width="800px" src="https://raw.githubusercontent.com/andyruwruw/go-go-town-mods/refs/heads/main/andyruwruw.SaveData/media/save-data-banner.jpg" />
 </p>
 
 SaveData is a shared helper that other Go-Go Town mods can use to store data and add custom placeable objects to a town.

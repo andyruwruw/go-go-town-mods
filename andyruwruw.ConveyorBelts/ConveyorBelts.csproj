@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <!-- The name of the DLL, of its folder in BepInEx\plugins, and of the mod in logs. -->
+    <AssemblyName>andyruwruw.ConveyorBelts</AssemblyName>
+    <Product>$(AssemblyName)</Product>
+    <!-- Settings and town data are stored under it, so never change it once the mod is released. -->
+    <PluginGuid>andyruwruw.gogotown.conveyorbelts</PluginGuid>
+    <RootNamespace>GoGoTownMods.ConveyorBelts</RootNamespace>
+    <Version>1.0.0</Version>
+    <Description>PlateUp-style conveyors, grabbers, sorters, stackers, and teleporters that move items between machines, shops, and storage.</Description>
+    <!-- Compiles against the last builds of both (see Directory.Build.targets); users install them separately. -->
+    <UsesSaveData>true</UsesSaveData>
+    <UsesCustomPlaceablesApi>true</UsesCustomPlaceablesApi>
+    <!-- Lint fails on anything tools/StyleCheck finds. -->
+    <StrictStyle>true</StrictStyle>
+    <StrictOrder>true</StrictOrder>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Models and icons of props are AssetReferences, and the shader is loaded by its address. -->
+    <Reference Include="$(BepInExDir)\interop\Unity.Addressables.dll" Private="false" />
+    <Reference Include="$(BepInExDir)\interop\Unity.ResourceManager.dll" Private="false" />
+  </ItemGroup>
+</Project>

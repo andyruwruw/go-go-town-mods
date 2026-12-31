@@ -1,5 +1,5 @@
 <p align="center">
-<img width="800px" src="../media/custom-placeables-api-banner.jpg" />
+<img width="800px" src="https://raw.githubusercontent.com/andyruwruw/go-go-town-mods/refs/heads/main/andyruwruw.CustomPlaceablesApi/media/custom-placeables-api-banner.jpg" />
 </p>
 
 CustomPlaceablesApi is a shared helper that other Go-Go Town mods can use to add their own objects to the build menu.

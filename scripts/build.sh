@@ -20,7 +20,8 @@ if [[ ! -f "$project" ]]; then
     exit 1
 fi
 
-dotnet build "$project" -c Release -p:SkipDeploy=true
+# DebugType: without it the DLL holds the path of this folder, user name included.
+dotnet build "$project" -c Release -p:SkipDeploy=true -p:DebugType=none --no-incremental
 
 assembly="$(dotnet msbuild "$project" -getProperty:AssemblyName | tr -d '\r')"
 version="$(dotnet msbuild "$project" -getProperty:Version | tr -d '\r')"

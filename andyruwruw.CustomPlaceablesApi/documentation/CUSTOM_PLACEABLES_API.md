@@ -1,6 +1,6 @@
 # CustomPlaceablesApi
 
-CustomPlaceablesApi (`andyruwruw.CustomPlaceablesApi/`, GUID `andyruwruw.gogotown.customplaceablesapi`) adds things players can build, as if the game had shipped with them. 
+CustomPlaceablesApi (`andyruwruw.CustomPlaceablesApi/`, GUID `andyruwruw.gogotown.customplaceablesapi`) adds things players can build, as if the game had shipped with them.
 
 You make them from the same classes as the game does, and they go into the same lists. From then on everything is the game's own code: the build menu, placing, moving, turning, looks, prices, refunds, and construction sites.
 
@@ -30,7 +30,29 @@ See `andyruwruw.CustomPlaceablesApi/Adapters/Api/CustomPlaceablesApi.cs`.
 public sealed class Plugin : BasePlugin
 ```
 
-3. Register the prop in `Load`, with a function that makes it:
+3. Import the namespaces. The API is in `GoGoTownMods.CustomPlaceables`, `ModdedProp` in `GoGoTownMods.SaveData`, and the rest is the game's. These cover every example in this guide:
+
+```csharp
+using System;
+using System.Collections.Generic;
+using System.IO;
+using BepInEx;
+using BepInEx.Unity.IL2CPP;
+using Core.Actors;
+using Core.Actors.Categories;
+using Core.Actors.Modules;
+using Core.Actors.Types;
+using Core.Categories;
+using Core.Recipes;
+using Core.TechTree;
+using Core.TechTree.Package;
+using GoGoTownMods.CustomPlaceables;
+using GoGoTownMods.SaveData;
+using UnityEngine;
+using UnityEngine.AddressableAssets;
+```
+
+4. Register the prop in `Load`, with a function that makes it:
 
 ```csharp
 private ModdedProp _statue;
@@ -143,9 +165,65 @@ The game's fields hold references to its own files. `Icon` and `Model` make refe
 - **`Icon(sprite)`** is for every picture: `m_iconSprite` of a prop, `Icon` of a menu, `CustomIcon` of a group, `m_icon` of a look.
 - **`Model(create)`** takes a function that returns a new `GameObject` every time, such as a copy of a prefab from your asset bundle. One unit is one cell, the origin is the middle of cell (0, 0) on the floor, and the front faces +Z. The game moves, turns, and removes it. For a model that moves, put your own injected component on it.
 
-**Shaders:** `Shader.Find("Universal Render Pipeline/Lit")` finds nothing, because the game has that shader in its asset files, not in its program. `Sprites/Default` is found, but models with it are black. Load the game's material `Packages/com.unity.render-pipelines.universal/Runtime/Materials/Lit.mat` with `Addressables` and use its shader. That shader was built without any extra options, so normal maps, emission, and transparency don't work with it.
+This makes the icon from a PNG file in your plugin's folder, and the model from `_mesh`, a `Mesh` of yours. It also needs `Unity.ResourceManager.dll` and `UnityEngine.ImageConversionModule.dll` from `BepInEx/interop`:
 
-Loading a town unloads assets that only a mod uses. For a prefab, material, or mesh you keep, set `hideFlags = HideFlags.DontUnloadUnusedAsset`. `Icon` does that for its sprite, and so does `RegisterPackage` for the `Icon` of a package.
+```csharp
+private static Mesh _mesh;
+
+private static Material _stone;
+
+private static Sprite LoadStatueIcon()
+{
+    string file = Path.Combine(
+        Paths.PluginPath,
+        "you.Garden",
+        "statue.png"
+    );
+    var picture = new Texture2D(
+        2,
+        2
+    );
+    ImageConversion.LoadImage(
+        picture,
+        File.ReadAllBytes(file)
+    );
+    return Sprite.Create(
+        picture,
+        new Rect(
+            0f,
+            0f,
+            picture.width,
+            picture.height
+        ),
+        new Vector2(
+            0.5f,
+            0.5f
+        )
+    );
+}
+
+private static GameObject MakeStatue()
+{
+    if (_stone == null)
+    {
+        Material lit = Addressables.LoadAssetAsync<Material>((Il2CppSystem.String)"Packages/com.unity.render-pipelines.universal/Runtime/Materials/Lit.mat").WaitForCompletion();
+        _stone = new Material(lit)
+        {
+            color = Color.gray,
+            hideFlags = HideFlags.DontUnloadUnusedAsset,
+        };
+    }
+
+    var statue = new GameObject("Statue");
+    statue.AddComponent<MeshFilter>().sharedMesh = _mesh;
+    statue.AddComponent<MeshRenderer>().sharedMaterial = _stone;
+    return statue;
+}
+```
+
+- **Material:** start with the game's `Lit.mat`, as above. `Shader.Find("Universal Render Pipeline/Lit")` finds nothing, because the game has that shader in its asset files, not in its program. `Sprites/Default` is found, but models with it are black.
+- **What the shader can do:** a color and a texture (`mainTexture`). It was built without any extra options, so normal maps, emission, and transparency don't work with it.
+- **Keeping things loaded:** loading a town unloads assets that only a mod uses. For a prefab, material, texture, or mesh you keep, set `hideFlags = HideFlags.DontUnloadUnusedAsset`. `Icon` does that for its sprite, and so does `RegisterPackage` for the `Icon` of a package.
 
 For several looks, use the mode the game has for that. Players switch between them with the game's variant control:
 
@@ -230,6 +308,7 @@ private TechTreeSO.Package CreateGardenPackage()
 - An `EGOCost` of 0 becomes the median price of the game's packages in that tier. Without an `Icon`, it gets one of the game's.
 - `Contents` can only be `PackageContents_Prop`s with props from `RegisterProp`.
 - The function runs once, after all props are made.
+- A sandbox town has no tech tree, and everything in a package is unlocked there. Test your packages in a normal town.
 
 For any other way of unlocking, give `RegisterProp` a function that says whether it is unlocked. It can check a quest, a town level, or your own saved data, and is asked again all the time. A prop that is also in a package needs both:
 
@@ -343,6 +422,7 @@ Guests who have your mod see its props. If the game lets them build in the town,
 | `<id>/<package> is in tier 2 of 5 of the tech tree for 40 EGO.` | Where a package went and what it costs. |
 | `The tech package <id>/<package> could not be made, ...` | Its function threw, or it has something else in its `Contents`. |
 | `A mod's PropsAdded handler failed. ...` | Your handler threw. |
+| `This is a sandbox town, so everything from mods is unlocked.` | Packages don't have to be bought here. Your own `isUnlocked` still counts. |
 | `Mods' packages are not in the Tech app, ...` | They couldn't be kept out of saves with this version of the game. What a town has bought stays unlocked. |
 | `Props of mods don't work with this version of the game. ...` | A game update broke this mod. Placed props stay in the mod data. |
 | `Menus of mods are not in the build menu. ...` | A game update broke that part. Props in the game's own menus still work. |

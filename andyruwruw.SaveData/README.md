@@ -1,4 +1,6 @@
-# Go-Go Town SaveData Mod
+<p align="center">
+<img width="800px" src="../media/save-data-banner.jpg" />
+</p>
 
 SaveData is a shared helper that other Go-Go Town mods can use to store data and add custom placeable objects to a town.
 
@@ -35,7 +37,7 @@ Mods use `SaveDataApi.RegisterProp` to add new kinds of objects to the game. To 
 
 SaveData remembers where each object stands and puts it back when the town loads. The objects are kept out of the game's own save.
 
-It doesn't make the objects or put them in a menu. Mods can do that on their own, or use [CustomPlaceables](../andyruwruw.CustomPlaceablesApi/README.md), which adds objects to the build menu with icons, prices, materials, and unlocks.
+It doesn't make the objects or put them in a menu. Mods can do that on their own, or use [CustomPlaceablesApi](../andyruwruw.CustomPlaceablesApi/README.md), which adds objects to the build menu with icons, prices, materials, and unlocks.
 
 In online co-op, guests see and can build them if they have SaveData and the mod the object comes from. Guests without the mod can still join, but don't see them.
 
@@ -123,7 +125,7 @@ public override void Load()
 
 `CreateStatue` returns a `PropActorType`, usually a changed copy of one of the game's. What players place is an ordinary `Actor`, so you find it and follow it with the game's own `ActorManager`.
 
-Filling in a `PropActorType` yourself is a lot of work. [CustomPlaceables](../andyruwruw.CustomPlaceablesApi/documentation/CUSTOM_PLACEABLES_API.md) helps with the icon, the model, the menu, and the price.
+Filling in a `PropActorType` yourself is a lot of work. [CustomPlaceablesApi](../andyruwruw.CustomPlaceablesApi/documentation/CUSTOM_PLACEABLES_API.md) helps with the icon, the model, the menu, and the price.
 
 ## 4. Take out what vanilla can't load.
 

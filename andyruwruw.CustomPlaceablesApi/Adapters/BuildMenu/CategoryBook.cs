@@ -91,7 +91,7 @@ internal sealed class CategoryBook
         ModdedObjects.Title = _texts.Get("MODDED OBJECTS");
         ModdedObjects.Description = _texts.Get("Everything your mods add to the build menu.");
         ModdedObjects.Icon = Copied.Icon;
-        Plugin.Logger.LogInfo($"Menus for FindInventoryCategory: {string.Join(", ", _vanilla.Values.Select(menu => $"{menu.name} ({menu.Title?.GetTranslation()})"))}");
+        Plugin.Logger.LogInfo($"Menus for FindInventoryCategory: {string.Join(", ", _vanilla.Keys)}");
         Plugin.Logger.LogInfo($"Groups for FindPropCategory: {string.Join(", ", GroupNames())}");
     }
 

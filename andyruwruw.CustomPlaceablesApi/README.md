@@ -1,6 +1,9 @@
-# Go-Go Town CustomPlaceablesApi Mod
+<p align="center">
+<img width="800px" src="../media/custom-placeables-api-banner.jpg" />
+</p>
 
-`CustomPlaceablesApi` is a shared helper that other Go-Go Town mods can use to add their own objects to the build menu.
+
+CustomPlaceablesApi is a shared helper that other Go-Go Town mods can use to add their own objects to the build menu.
 
 It handles menus, icons, models, prices, materials, and unlocks. On its own it adds nothing. Placed objects are kept by [SaveData](../andyruwruw.SaveData) in a separate file next to the save, so the town still loads if a mod breaks or is removed.
 
@@ -15,9 +18,13 @@ It handles menus, icons, models, prices, materials, and unlocks. On its own it a
 
 # Installation
 
-Install [BepInEx 6 Mod Loader for GGT](https://www.nexusmods.com/gogotown/mods/2) and [Mod Menu for GGT](https://www.nexusmods.com/gogotown/mods/3), following their instructions.
+Install the following first:
 
-Download `SaveData` and `CustomPlaceablesApi` from Nexus Mods, and place both folders in your BepInEx.
+- [BepInEx 6 Mod Loader for GGT](https://www.nexusmods.com/gogotown/mods/2)
+- [LaernuTrades.GGTModMenu](https://www.nexusmods.com/gogotown/mods/3)
+- [andyruwruw.SaveData](https://www.nexusmods.com/gogotown/mods/11)
+
+Then download andyruwruw.CustomPlaceablesApi. Close the game, then extract the BepInEx folder from the zip into the Go-Go Town! game folder and let Windows merge the folders.
 
 # Features
 
@@ -69,6 +76,19 @@ Reference `andyruwruw.CustomPlaceablesApi.dll` and `andyruwruw.SaveData.dll` wit
 [BepInDependency(CustomPlaceablesApi.Guid, ">=1.0.0")]
 ```
 
+The examples below use these:
+
+```csharp
+using Core.Actors.Modules;
+using Core.Actors.Types;
+using Core.Recipes;
+using Core.TechTree;
+using Core.TechTree.Package;
+using GoGoTownMods.CustomPlaceables;
+using GoGoTownMods.SaveData;
+using UnityEngine;
+```
+
 ## 2. Add an object
 
 Register it in `Load`, with a function that makes it. The function runs once, after the game has loaded its assets.
@@ -107,7 +127,7 @@ private static PropActorType CreateStatue()
 }
 ```
 
-`LoadStatueIcon` and `MakeStatue` are yours. One returns a `Sprite`, the other a new `GameObject` each time it's called.
+`LoadStatueIcon` and `MakeStatue` are yours. One returns a `Sprite`, the other a new `GameObject` each time it's called. The guide has [an example of both](documentation/CUSTOM_PLACEABLES_API.md#pictures-and-models).
 
 `CreateProp` gives you a copy of a simple object from the game, so only the model is required. Saves refer to the ID, `"statue"` here, so never change it.
 

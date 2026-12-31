@@ -14,7 +14,7 @@ See `andyruwruw.SaveData/Adapters/Api/` and `andyruwruw.SaveData/Core/Api/`.
 | React when loading or saving goes wrong | [Handling errors in your mod](#handling-errors-in-your-mod) |
 | Change game objects in a way vanilla can't handle | [Keeping the game's save vanilla](#keeping-the-games-save-vanilla) |
 | Add a statue, a bench, or a structure to the build menu | [CustomPlaceablesApi](../../andyruwruw.CustomPlaceablesApi/documentation/CUSTOM_PLACEABLES_API.md) |
-| Add a prop to the game without CustomPlaceables | [Adding props to the game](#adding-props-to-the-game) |
+| Add a prop to the game without CustomPlaceablesApi | [Adding props to the game](#adding-props-to-the-game) |
 | Know what guests get | [Online co-op](#online-co-op) |
 | Understand a line in the log | [Troubleshooting](#troubleshooting) |
 
@@ -357,7 +357,7 @@ SaveData does the two things the game can't do for a prop it didn't ship with:
 - **Saves.** Placed ones are taken out while the game saves and stored next to the save. They are created again when the town loads.
 - **Online co-op.** Host and guests agree on the props both have. Guests without your mod never hear of them, because the game can't load an actor of a type it doesn't know.
 
-Most mods should use [CustomPlaceables](../../andyruwruw.CustomPlaceablesApi/documentation/CUSTOM_PLACEABLES_API.md) instead. It has everything you need to fill in a `PropActorType`: pictures, models, menus, materials, and unlocks. It calls `RegisterProp` itself, so don't call it as well.
+Most mods should use [CustomPlaceablesApi](../../andyruwruw.CustomPlaceablesApi/documentation/CUSTOM_PLACEABLES_API.md) instead. It has everything you need to fill in a `PropActorType`: pictures, models, menus, materials, and unlocks. It calls `RegisterProp` itself, so don't call it as well.
 
 Without it, change a copy of one of the game's props:
 
